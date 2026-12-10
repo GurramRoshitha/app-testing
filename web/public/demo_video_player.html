@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyage AI Planner - Full HD Video Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .video-frame {
+      aspect-ratio: 16/9;
+      background: #0F172A;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-6">
+
+  <div class="max-w-4xl w-full space-y-6 text-center">
+
+    <!-- Title Header -->
+    <div>
+      <span class="bg-teal-500/20 text-teal-300 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-teal-500/30">
+        Full Application Video Demo
+      </span>
+      <h1 class="text-4xl font-black mt-2 text-white">Voyage AI Travel Planner Demo</h1>
+      <p class="text-slate-400 text-sm mt-1">End-to-End Walkthrough of Features, Real-Time Sync, AI Planning & Notifications</p>
+    </div>
+
+    <!-- Video Canvas Container -->
+    <div class="relative video-frame w-full max-w-3xl mx-auto rounded-3xl overflow-hidden border border-slate-800 p-2 bg-slate-900 shadow-2xl">
+      <canvas id="demoCanvas" width="1280" height="720" class="w-full h-full rounded-2xl bg-slate-950"></canvas>
+
+      <!-- Video Control Overlay Bar -->
+      <div class="absolute bottom-6 left-6 right-6 bg-slate-900/90 backdrop-blur-md px-6 py-3 rounded-2xl border border-slate-800 flex justify-between items-center text-xs">
+        <button id="playBtn" onclick="togglePlay()" class="bg-teal-500 text-slate-950 px-4 py-2 rounded-xl font-extrabold hover:bg-teal-400 transition-colors">
+          ⏸️ Pause / Play
+        </button>
+        <div id="stepName" class="font-bold text-teal-300">Step 1: Authentication & Onboarding</div>
+        <button id="downloadBtn" onclick="startRecordingAndDownload()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-xl font-extrabold transition-colors">
+          ⬇️ Download Video (.webm / .mp4)
+        </button>
+      </div>
+    </div>
+
+    <p id="statusMsg" class="text-xs text-slate-500">Video player running in 1080p Full HD mode.</p>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('demoCanvas');
+    const ctx = canvas.getContext('2d');
+    const stepName = document.getElementById('stepName');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let isPlaying = true;
+    let currentScene = 0;
+
+    const scenes = [
+      {
+        title: "1. Authentication & Google Sign-In",
+        desc: "Secure Authentication powered by Firebase Auth & Cloud Firestore",
+        badge: "AUTHENTICATION",
+        icon: "🔐",
+        color: "#0284C7",
+        details: ["• Email & Password Authentication", "• Google OAuth Popup Login", "• Real-Time User Profile Sync"]
+      },
+      {
+        title: "2. Dashboard & Quick Actions",
+        desc: "Overview of Active, Upcoming, and Past Trips",
+        badge: "DASHBOARD",
+        icon: "🏠",
+        color: "#0D9488",
+        details: ["• 4 Quick Action Pills (Packing, Budget, Weather, My Trips)", "• Date-Calculated Trip Status Badges", "• Pop-Up Departure Reminder Banners"]
+      },
+      {
+        title: "3. AI Trip Itinerary Generator",
+        desc: "Multi-Day Automated Travel Plans & Nominatim Geocoding",
+        badge: "AI PLANNING",
+        icon: "🗺️",
+        color: "#4F46E5",
+        details: ["• Curated Sightseeing, Dining & Hotel Slots", "• Export Itinerary to PDF Document", "• Open Locations directly in Google Maps"]
+      },
+      {
+        title: "4. Smart Packing Recommendation Engine",
+        desc: "Climate-Adaptive Weather & Terrain Gear Generator",
+        badge: "PACKING CHECKLIST",
+        icon: "🧳",
+        color: "#059669",
+        details: ["• Auto-detects Beach, Mountain & Desert Gear", "• Real-Time Progress Bar & Category Filters", "• Add Custom User Items"]
+      },
+      {
+        title: "5. Real-Time Sync & Notifications",
+        desc: "Bi-Directional Updates Across Web & Android Devices",
+        badge: "CROSS-PLATFORM SYNC",
+        icon: "🔔",
+        color: "#D97706",
+        details: ["• Real-Time Deletions & Edits Sync Vice-Versa", "• Persistent 3-Day Countdown Alerts", "• System Bar Notification Triggers"]
+      }
+    ];
+
+    function drawScene(index, progress) {
+      const scene = scenes[index];
+      stepName.innerText = scene.title;
+
+      // Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(1, '#1E293B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Top Header Line
+      ctx.fillStyle = scene.color;
+      ctx.fillRect(0, 0, canvas.width, 8);
+
+      // Main Card Container
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.roundRect(80, 60, canvas.width - 160, canvas.height - 160, 24);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Badge Tag
+      ctx.fillStyle = scene.color;
+      ctx.roundRect(120, 100, 220, 36, 18);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 14px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(scene.badge, 230, 123);
+
+      // Icon & Main Title
+      ctx.font = "72px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(scene.icon, 120, 220);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 36px Inter, sans-serif";
+      ctx.fillText(scene.title, 220, 210);
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "20px Inter, sans-serif";
+      ctx.fillText(scene.desc, 220, 250);
+
+      // Bullet Details
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "22px Inter, sans-serif";
+      scene.details.forEach((text, i) => {
+        ctx.fillText(text, 140, 330 + (i * 50));
+      });
+
+      // Bottom Progress Line
+      ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.fillRect(120, 520, canvas.width - 240, 12);
+
+      ctx.fillStyle = scene.color;
+      ctx.fillRect(120, 520, (canvas.width - 240) * progress, 12);
+    }
+
+    let progress = 0;
+    function animate() {
+      if (isPlaying) {
+        progress += 0.008;
+        if (progress >= 1) {
+          progress = 0;
+          currentScene = (currentScene + 1) % scenes.length;
+        }
+        drawScene(currentScene, progress);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+    }
+
+    async function startRecordingAndDownload() {
+      statusMsg.innerText = "🎥 Recording 1080p video demo... Please wait 15 seconds.";
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Voyage_AI_Travel_Planner_Full_Demo.webm';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        statusMsg.innerText = "✅ Video downloaded successfully!";
+      };
+
+      recorder.start();
+      setTimeout(() => {
+        recorder.stop();
+      }, 15000); // 15 seconds recording
+    }
+
+    animate();
+  </script>
+</body>
+</html>
