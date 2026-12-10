@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Voyage AI Demo Video</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-6">
+
+  <div class="max-w-xl text-center space-y-4">
+    <span class="bg-teal-500/20 text-teal-300 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-teal-500/30">
+      Auto Video Generator
+    </span>
+    <h1 class="text-3xl font-black">Voyage AI Demo Video Generator</h1>
+    <p class="text-slate-400 text-sm">
+      Click below to automatically render and download the high-definition animated demo video file for your app.
+    </p>
+
+    <!-- Canvas Preview (Hidden/Offscreen during generation) -->
+    <div class="relative mx-auto my-6 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-900 p-2">
+      <canvas id="videoCanvas" width="720" height="1280" class="w-72 h-[512px] mx-auto rounded-xl bg-slate-900"></canvas>
+    </div>
+
+    <!-- Download Control -->
+    <div class="flex justify-center gap-4">
+      <button id="recordBtn" onclick="generateAndDownload()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-6 py-3 rounded-xl shadow-lg shadow-teal-500/20 text-sm transition-all transform active:scale-95">
+        🎥 Generate & Download Video (.webm / .mp4)
+      </button>
+      <a id="downloadLink" class="hidden bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-lg">
+        ⬇️ Download Video File
+      </a>
+    </div>
+
+    <p id="statusText" class="text-xs text-slate-500 mt-2">Ready to render. Takes ~10 seconds.</p>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusText = document.getElementById('statusText');
+    const downloadLink = document.getElementById('downloadLink');
+
+    const frames = [
+      { title: "Voyage AI Travel Planner", sub: "Smart Cross-Platform Travel Companion", bg: "#0F172A", icon: "✈️" },
+      { title: "1. Authentication & Sync", sub: "Firebase Auth & Real-Time Cloud Firestore Sync", bg: "#0284C7", icon: "🔐" },
+      { title: "2. Dashboard & Quick Actions", sub: "My Trips • Packing • Budget • Live Weather", bg: "#0D9488", icon: "🏠" },
+      { title: "3. AI Itinerary Generation", sub: "Automated Multi-Day Plans & Map Coordinates", bg: "#4F46E5", icon: "🗺️" },
+      { title: "4. Smart Packing Checklist", sub: "Weather-Adaptive Climate & Terrain Generator", bg: "#059669", icon: "🧳" },
+      { title: "5. Real-Time Sync & Alerts", sub: "Bi-Directional Updates & 3-Day Countdown Alerts", bg: "#D97706", icon: "🔔" }
+    ];
+
+    function drawFrame(frameData, progress) {
+      // Background
+      ctx.fillStyle = frameData.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Card Container
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.roundRect(40, 80, canvas.width - 80, canvas.height - 160, 32);
+      ctx.fill();
+
+      // Icon
+      ctx.font = "120px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(frameData.icon, canvas.width / 2, 400);
+
+      // Title
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 42px Inter, sans-serif";
+      ctx.fillText(frameData.title, canvas.width / 2, 560);
+
+      // Subtitle
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "24px Inter, sans-serif";
+      ctx.fillText(frameData.sub, canvas.width / 2, 630);
+
+      // Progress bar
+      ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.fillRect(80, 1100, canvas.width - 160, 16);
+
+      ctx.fillStyle = "#14B8A6";
+      ctx.fillRect(80, 1100, (canvas.width - 160) * progress, 16);
+    }
+
+    async function generateAndDownload() {
+      const stream = canvas.captureStream(30); // 30 FPS
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+
+      mediaRecorder.ondataavailable = e => chunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+
+        // Trigger direct browser download
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Voyage_AI_Planner_Demo.webm';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        statusText.innerText = "✅ Video generated & downloaded successfully!";
+        downloadLink.href = url;
+        downloadLink.download = 'Voyage_AI_Planner_Demo.webm';
+        downloadLink.classList.remove('hidden');
+      };
+
+      mediaRecorder.start();
+      statusText.innerText = "🎥 Rendering video frames...";
+
+      const totalFrames = frames.length;
+      for (let i = 0; i < totalFrames; i++) {
+        drawFrame(frames[i], (i + 1) / totalFrames);
+        await new Promise(r => setTimeout(r, 1800)); // 1.8 seconds per frame
+      }
+
+      mediaRecorder.stop();
+    }
+
+    // Draw initial cover
+    drawFrame(frames[0], 0.2);
+  </script>
+</body>
+</html>
