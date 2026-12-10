@@ -126,6 +126,17 @@ const LoginScreen = () => {
           </button>
         </p>
 
+        <div className="pt-2 text-center">
+          <a
+            href="/download_video.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-primary dark:text-teal-300 border border-teal-500/30 text-xs font-bold transition-all"
+          >
+            <span>🎥 Download Demo Video</span>
+          </a>
+        </div>
+
         <p className="text-center text-[10px] text-slate-400 dark:text-slate-500 pt-6">
           A world of possibilities. One thoughtful plan.
         </p>
